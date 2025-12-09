@@ -1,0 +1,2532 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Educational Space Pac-Man Quest</title>
+  <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a1e 0%, #1a0033 50%, #000000 100%);
+            color: white;
+        }
+
+        /* Stars Animation */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        /* Home Screen */
+        #homeScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .home-title {
+            font-size: 48px;
+            font-weight: bold;
+            text-align: center;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 40px;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 10px #00ffff); }
+            50% { filter: drop-shadow(0 0 30px #ff00ff); }
+        }
+
+        .player-form {
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid #00ffff;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.6);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            background: rgba(0, 20, 40, 0.8);
+            color: white;
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ffff, #0099ff);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.8);
+        }
+
+        /* Level Map Screen */
+        #levelMapScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            overflow-y: auto;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .map-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        .map-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #00ffff;
+            margin-bottom: 60px;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+        }
+
+        .level-node {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 20px 0;
+        }
+
+        .level-node-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .level-node.unlocked .level-node-inner {
+            background: linear-gradient(135deg, #00ffff, #0099ff);
+            border: 4px solid #ffffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.8);
+        }
+
+        .level-node.locked .level-node-inner {
+            background: linear-gradient(135deg, #333, #555);
+            border: 4px solid #666;
+            cursor: not-allowed;
+        }
+
+        .level-node.completed .level-node-inner {
+            background: linear-gradient(135deg, #ffff00, #ff9900);
+            border: 4px solid #ffffff;
+            box-shadow: 0 0 30px rgba(255, 255, 0, 0.8);
+        }
+
+        .level-node:hover.unlocked {
+            transform: scale(1.1);
+        }
+
+        .node-connector {
+            position: relative;
+            height: 80px;
+            margin: 0 auto;
+        }
+
+        .node-connector svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .path-line {
+            fill: none;
+            stroke: #00ffff;
+            stroke-width: 4;
+            stroke-dasharray: 10, 10;
+            stroke-linecap: round;
+            animation: pathFlow 2s linear infinite;
+        }
+
+        @keyframes pathFlow {
+            0% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: 20; }
+        }
+
+        .level-path-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .node-row {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .node-row.left {
+            justify-content: flex-start;
+            padding-left: 10%;
+        }
+
+        .node-row.right {
+            justify-content: flex-end;
+            padding-right: 10%;
+        }
+
+        .node-row.center {
+            justify-content: center;
+        }
+
+        /* Popup Modal */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .popup-content {
+            background: linear-gradient(135deg, #1a0033, #0a0a1e);
+            border: 3px solid #00ffff;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.8);
+        }
+
+        .popup-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00ffff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .popup-text {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        .material-section {
+            background: rgba(0, 100, 150, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #00ffff;
+        }
+
+        .material-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffff00;
+            margin-bottom: 10px;
+        }
+
+        .popup-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ffff, #0099ff);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .popup-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+        }
+
+        /* Game Screen */
+        #gameScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .game-hud {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #00ffff;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #00ffff;
+        }
+
+        .hud-value {
+            color: #ffff00;
+        }
+
+        .question-panel {
+            background: linear-gradient(135deg, #1a0033, #0a0a1e);
+            border-bottom: 3px solid #ffff00;
+            padding: 12px 15px;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffff00;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 0, 0.8);
+        }
+
+        .answer-choices {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .choice-btn {
+            border: 2px solid;
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: default;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .choice-btn[data-choice="0"] {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: #ff0000;
+        }
+
+        .choice-btn[data-choice="1"] {
+            background: rgba(255, 255, 0, 0.3);
+            border-color: #ffff00;
+        }
+
+        .choice-btn[data-choice="2"] {
+            background: rgba(0, 0, 255, 0.3);
+            border-color: #0000ff;
+        }
+
+        .choice-btn[data-choice="3"] {
+            background: rgba(255, 0, 255, 0.3);
+            border-color: #ff00ff;
+        }
+
+        @media (max-width: 600px) {
+            .question-text {
+                font-size: 16px;
+            }
+            
+            .choice-btn {
+                font-size: 14px;
+                padding: 6px 12px;
+                min-width: 70px;
+            }
+        }
+
+        .game-canvas-wrapper {
+            flex: 1;
+            position: relative;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Virtual D-Pad */
+        .dpad-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: 60px 60px 60px;
+            grid-template-rows: 60px 60px 60px;
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 15px;
+            border: 2px solid rgba(0, 255, 255, 0.5);
+        }
+
+        .dpad-button {
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 255, 255, 0.3);
+            border: 2px solid rgba(0, 255, 255, 0.6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #00ffff;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.1s;
+        }
+
+        .dpad-button:active {
+            background: rgba(0, 255, 255, 0.6);
+            transform: scale(0.95);
+        }
+
+        .dpad-up { grid-column: 2; grid-row: 1; }
+        .dpad-left { grid-column: 1; grid-row: 2; }
+        .dpad-center { grid-column: 2; grid-row: 2; background: rgba(0, 102, 255, 0.4); pointer-events: none; }
+        .dpad-right { grid-column: 3; grid-row: 2; }
+        .dpad-down { grid-column: 2; grid-row: 3; }
+
+        /* Mini Map */
+        .mini-map {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 150px;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #00ffff;
+            border-radius: 10px;
+            z-index: 900;
+            display: none;
+        }
+
+        #miniMapCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+        }
+
+
+
+        /* Victory Screen */
+        .victory-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            padding: 20px;
+        }
+
+        .victory-content {
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .trophy {
+            font-size: 120px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .victory-title {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffff00;
+            margin: 20px 0;
+            text-shadow: 0 0 30px rgba(255, 255, 0, 0.8);
+        }
+
+        .victory-stats {
+            font-size: 24px;
+            color: #00ffff;
+            margin: 15px 0;
+        }
+
+        /* Mobile Responsive */
+        /* Portrait Mode (Mobile & Tablet) */
+        @media (orientation: portrait) {
+            .home-title {
+                font-size: 28px;
+            }
+            
+            .player-form {
+                max-width: 90%;
+            }
+            
+            .map-title {
+                font-size: 22px;
+                margin-bottom: 30px;
+            }
+            
+            .level-node {
+                width: 90px;
+                height: 90px;
+            }
+            
+            .level-node-inner {
+                font-size: 16px;
+            }
+            
+            .level-node-inner > div:first-child {
+                font-size: 35px !important;
+            }
+            
+            .level-node-inner > div:nth-child(2) {
+                font-size: 12px !important;
+            }
+            
+            .level-node-inner > div:nth-child(3) {
+                font-size: 9px !important;
+            }
+            
+            .popup-content {
+                max-width: 90%;
+                padding: 20px;
+            }
+            
+            .popup-title {
+                font-size: 20px;
+            }
+            
+            .popup-text {
+                font-size: 14px;
+            }
+            
+            .material-title {
+                font-size: 18px;
+            }
+            
+            .game-hud {
+                padding: 10px;
+                font-size: 14px;
+            }
+            
+            .hud-item {
+                font-size: 14px;
+                gap: 5px;
+            }
+            
+            .question-panel {
+                padding: 10px;
+            }
+            
+            .question-text {
+                font-size: 16px;
+            }
+            
+            .choice-btn {
+                font-size: 13px;
+                padding: 6px 10px;
+                min-width: 65px;
+            }
+            
+            .dpad-container {
+                display: block;
+                bottom: 15px;
+                left: 15px;
+            }
+            
+            .dpad {
+                grid-template-columns: 50px 50px 50px;
+                grid-template-rows: 50px 50px 50px;
+                gap: 4px;
+                padding: 8px;
+            }
+            
+            .dpad-button {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .mini-map {
+                width: 100px;
+                height: 100px;
+                bottom: 15px;
+                right: 10px;
+                top: auto;
+                display: block;
+            }
+            
+            .victory-trophy {
+                font-size: 80px;
+            }
+            
+            .victory-title {
+                font-size: 32px;
+            }
+            
+            .victory-stats {
+                font-size: 18px;
+            }
+        }
+
+        /* Landscape Mode (Desktop, Laptop, IFP) */
+        @media (orientation: landscape) {
+            .home-title {
+                font-size: 48px;
+            }
+            
+            .player-form {
+                max-width: 400px;
+            }
+            
+            .map-title {
+                font-size: 32px;
+            }
+            
+            .level-node {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .popup-content {
+                max-width: 600px;
+            }
+            
+            .popup-title {
+                font-size: 28px;
+            }
+            
+            .game-hud {
+                padding: 15px;
+            }
+            
+            .hud-item {
+                font-size: 18px;
+            }
+            
+            .question-panel {
+                padding: 12px 15px;
+            }
+            
+            .question-text {
+                font-size: 18px;
+            }
+            
+            .choice-btn {
+                font-size: 16px;
+                padding: 8px 16px;
+                min-width: 80px;
+            }
+            
+            .dpad-container {
+                display: none;
+            }
+            
+            .mini-map {
+                width: 150px;
+                height: 150px;
+                display: block;
+            }
+            
+            .victory-trophy {
+                font-size: 120px;
+            }
+            
+            .victory-title {
+                font-size: 48px;
+            }
+            
+            .victory-stats {
+                font-size: 24px;
+            }
+        }
+
+        /* Small screens in landscape (phones in landscape) */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .home-title {
+                font-size: 28px;
+                margin-bottom: 20px;
+            }
+            
+            .player-form {
+                padding: 15px;
+                max-width: 350px;
+            }
+            
+            .form-group {
+                margin-bottom: 10px;
+            }
+            
+            .form-group input {
+                padding: 8px;
+                font-size: 14px;
+            }
+            
+            .start-btn {
+                padding: 10px;
+                font-size: 16px;
+            }
+            
+            .map-title {
+                font-size: 24px;
+                margin-bottom: 30px;
+            }
+            
+            .level-node {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .game-hud {
+                padding: 8px;
+                font-size: 12px;
+            }
+            
+            .hud-item {
+                font-size: 14px;
+            }
+            
+            .question-text {
+                font-size: 14px;
+                margin-bottom: 8px;
+            }
+            
+            .choice-btn {
+                font-size: 13px;
+                padding: 5px 10px;
+            }
+            
+            .mini-map {
+                width: 100px;
+                height: 100px;
+                top: 60px;
+            }
+            
+            .dpad-container {
+                display: block;
+                bottom: 10px;
+                left: 10px;
+            }
+            
+            .dpad {
+                grid-template-columns: 45px 45px 45px;
+                grid-template-rows: 45px 45px 45px;
+            }
+            
+            .dpad-button {
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
+            }
+        }
+
+        /* Large screens (IFP, Large Monitors) */
+        @media (orientation: landscape) and (min-width: 1400px) {
+            .home-title {
+                font-size: 64px;
+            }
+            
+            .player-form {
+                max-width: 500px;
+                padding: 40px;
+            }
+            
+            .form-group input {
+                padding: 15px;
+                font-size: 18px;
+            }
+            
+            .start-btn {
+                padding: 18px;
+                font-size: 22px;
+            }
+            
+            .map-title {
+                font-size: 42px;
+            }
+            
+            .level-node {
+                width: 140px;
+                height: 140px;
+            }
+            
+            .popup-content {
+                max-width: 700px;
+                padding: 40px;
+            }
+            
+            .popup-title {
+                font-size: 32px;
+            }
+            
+            .popup-text {
+                font-size: 18px;
+            }
+            
+            .material-title {
+                font-size: 24px;
+            }
+            
+            .game-hud {
+                padding: 18px;
+            }
+            
+            .hud-item {
+                font-size: 20px;
+            }
+            
+            .question-text {
+                font-size: 20px;
+            }
+            
+            .choice-btn {
+                font-size: 18px;
+                padding: 10px 20px;
+                min-width: 100px;
+            }
+            
+            .mini-map {
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+        /* Tablet portrait specific */
+        @media (orientation: portrait) and (min-width: 600px) {
+            .home-title {
+                font-size: 42px;
+            }
+            
+            .player-form {
+                max-width: 450px;
+                padding: 35px;
+            }
+            
+            .form-group input {
+                padding: 14px;
+                font-size: 17px;
+            }
+            
+            .start-btn {
+                padding: 16px;
+                font-size: 20px;
+            }
+            
+            .map-title {
+                font-size: 28px;
+            }
+            
+            .level-node {
+                width: 110px;
+                height: 110px;
+            }
+            
+            .popup-content {
+                max-width: 500px;
+                padding: 30px;
+            }
+            
+            .popup-title {
+                font-size: 26px;
+            }
+            
+            .popup-text {
+                font-size: 16px;
+            }
+            
+            .game-hud {
+                padding: 12px;
+            }
+            
+            .hud-item {
+                font-size: 16px;
+            }
+            
+            .question-text {
+                font-size: 18px;
+            }
+            
+            .choice-btn {
+                font-size: 15px;
+                padding: 8px 14px;
+                min-width: 75px;
+            }
+            
+            .dpad {
+                grid-template-columns: 55px 55px 55px;
+                grid-template-rows: 55px 55px 55px;
+            }
+            
+            .dpad-button {
+                width: 55px;
+                height: 55px;
+                font-size: 22px;
+            }
+            
+            .mini-map {
+                width: 130px;
+                height: 130px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body><!-- Starry Background -->
+  <div class="stars" id="starsContainer"></div><!-- Home Screen -->
+  <div id="homeScreen">
+   <h1 class="home-title">🚀 EDUCATIONAL<br>
+    SPACE PAC-MAN QUEST 🌌</h1>
+   <div class="player-form">
+    <div class="form-group"><label for="playerName">Nama Lengkap</label> <input type="text" id="playerName" placeholder="Masukkan nama Anda" required>
+    </div>
+    <div class="form-group"><label for="schoolName">Nama Sekolah</label> <input type="text" id="schoolName" placeholder="Masukkan nama sekolah" required>
+    </div>
+    <div class="form-group"><label for="province">Provinsi</label> <input type="text" id="province" placeholder="Masukkan provinsi" required>
+    </div><button class="start-btn" onclick="startAdventure()">🚀 Mulai Petualangan</button>
+   </div>
+  </div><!-- Level Map Screen -->
+  <div id="levelMapScreen">
+   <div class="map-container">
+    <h2 class="map-title">🌌 PETA GALAKSI 🌌</h2>
+    <div id="levelNodesContainer"></div>
+   </div>
+  </div><!-- Popup Modal -->
+  <div class="popup-overlay" id="popupOverlay">
+   <div class="popup-content">
+    <h2 class="popup-title" id="popupTitle"></h2>
+    <div id="popupBody"></div><button class="popup-btn" onclick="closePopup()">Lanjutkan</button>
+   </div>
+  </div><!-- Game Screen -->
+  <div id="gameScreen">
+   <div class="game-hud">
+    <div class="hud-item"><span>🏆 Skor:</span> <span class="hud-value" id="gameScore">0</span>
+    </div>
+    <div class="hud-item"><span>❤️ Nyawa:</span> <span class="hud-value" id="gameLives">3</span>
+    </div>
+    <div class="hud-item"><span>    ️ Waktu:</span> <span class="hud-value" id="gameTimer">03:00</span>
+    </div>
+    <div class="hud-item"><span>🌍 Level:</span> <span class="hud-value" id="currentLevelDisplay">1</span>
+    </div>
+    <div class="hud-item"><span>📝 Soal:</span> <span class="hud-value" id="questionProgress">0/5</span>
+    </div>
+   </div>
+   <div class="question-panel">
+    <div class="question-text" id="gameQuestion">
+     Soal akan muncul di sini
+    </div>
+    <div class="answer-choices" id="answerChoices"><button class="choice-btn" data-choice="0">A. <span id="choiceA">-</span></button> <button class="choice-btn" data-choice="1">B. <span id="choiceB">-</span></button> <button class="choice-btn" data-choice="2">C. <span id="choiceC">-</span></button> <button class="choice-btn" data-choice="3">D. <span id="choiceD">-</span></button>
+    </div>
+   </div>
+   <div class="game-canvas-wrapper">
+    <canvas id="gameCanvas"></canvas>
+    <div class="mini-map">
+     <canvas id="miniMapCanvas" width="150" height="150"></canvas>
+    </div>
+   </div>
+   <div class="dpad-container">
+    <div class="dpad">
+     <div class="dpad-button dpad-up" id="dpadUp">
+      ▲
+     </div>
+     <div class="dpad-button dpad-left" id="dpadLeft">
+      ◄
+     </div>
+     <div class="dpad-center">
+      ⬤
+     </div>
+     <div class="dpad-button dpad-right" id="dpadRight">
+      ►
+     </div>
+     <div class="dpad-button dpad-down" id="dpadDown">
+      ▼
+     </div>
+    </div>
+   </div>
+  </div><!-- Victory Screen -->
+  <div class="victory-screen" id="victoryScreen">
+   <div class="victory-content">
+    <div class="trophy">
+     🏆
+    </div>
+    <h2 class="victory-title">MISI SELESAI!</h2>
+    <div class="victory-stats">
+     <p>🎯 Total Skor: <span id="finalScore">0</span></p>
+     <p>⭐ Level Diselesaikan: 3/3</p>
+     <p>🎯 Akurasi: <span id="finalAccuracy">0%</span></p>
+    </div><button class="popup-btn" onclick="backToMap()">Kembali ke Peta</button>
+   </div>
+  </div>
+  <script>
+        // ==================== AUDIO SYSTEM ====================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            switch(type) {
+                case 'eat':
+                    oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.1);
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.1);
+                    break;
+                case 'correct':
+                    oscillator.frequency.setValueAtTime(523, audioCtx.currentTime);
+                    oscillator.frequency.setValueAtTime(659, audioCtx.currentTime + 0.1);
+                    oscillator.frequency.setValueAtTime(784, audioCtx.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.3);
+                    break;
+                case 'wrong':
+                    oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.3);
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.3);
+                    break;
+                case 'powerup':
+                    oscillator.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.2);
+                    break;
+                case 'death':
+                    for (let i = 0; i < 5; i++) {
+                        setTimeout(() => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.connect(gain);
+                            gain.connect(audioCtx.destination);
+                            osc.frequency.setValueAtTime(400 - i * 80, audioCtx.currentTime);
+                            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                            osc.start(audioCtx.currentTime);
+                            osc.stop(audioCtx.currentTime + 0.1);
+                        }, i * 100);
+                    }
+                    break;
+                case 'victory':
+                    const notes = [523, 587, 659, 784, 880];
+                    notes.forEach((freq, i) => {
+                        setTimeout(() => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.connect(gain);
+                            gain.connect(audioCtx.destination);
+                            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                            osc.start(audioCtx.currentTime);
+                            osc.stop(audioCtx.currentTime + 0.3);
+                        }, i * 150);
+                    });
+                    break;
+            }
+        }
+
+        // Background Music
+        let bgMusicInterval = null;
+        
+        function playBackgroundMusic(level) {
+            stopBackgroundMusic();
+            
+            const patterns = {
+                1: [262, 294, 330, 349], // Lunar (C, D, E, F)
+                2: [220, 246, 277, 293], // Mars (A, B, C#, D)
+                3: [330, 392, 440, 523]  // Cyberpunk (E, G, A, C)
+            };
+            
+            const pattern = patterns[level] || patterns[1];
+            let index = 0;
+            
+            bgMusicInterval = setInterval(() => {
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.frequency.setValueAtTime(pattern[index], audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.4);
+                
+                index = (index + 1) % pattern.length;
+            }, 500);
+        }
+        
+        function stopBackgroundMusic() {
+            if (bgMusicInterval) {
+                clearInterval(bgMusicInterval);
+                bgMusicInterval = null;
+            }
+        }
+
+        // ==================== GAME STATE ====================
+        let playerData = {
+            name: '',
+            school: '',
+            province: '',
+            totalScore: 0,
+            levelsCompleted: []
+        };
+
+        let levelProgress = [
+            { id: 1, type: 'intro', unlocked: true, completed: false },
+            { id: 2, type: 'material', unlocked: false, completed: false },
+            { id: 3, type: 'gameplay', level: 1, unlocked: false, completed: false },
+            { id: 4, type: 'material', unlocked: false, completed: false },
+            { id: 5, type: 'gameplay', level: 2, unlocked: false, completed: false },
+            { id: 6, type: 'material', unlocked: false, completed: false },
+            { id: 7, type: 'gameplay', level: 3, unlocked: false, completed: false },
+            { id: 8, type: 'victory', unlocked: false, completed: false }
+        ];
+
+        let gameState = {
+            currentLevel: 1,
+            score: 0,
+            lives: 3,
+            timeRemaining: 180,
+            questionsAnswered: 0,
+            correctAnswers: 0,
+            totalQuestions: 5,
+            gameRunning: false,
+            inTransition: false
+        };
+
+        // ==================== STARS GENERATION ====================
+        function generateStars() {
+            const container = document.getElementById('starsContainer');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                container.appendChild(star);
+            }
+        }
+
+        // ==================== HOME SCREEN ====================
+        function startAdventure() {
+            const name = document.getElementById('playerName').value.trim();
+            const school = document.getElementById('schoolName').value.trim();
+            const province = document.getElementById('province').value.trim();
+            
+            if (!name || !school || !province) {
+                alert('Mohon lengkapi semua data terlebih dahulu!');
+                return;
+            }
+            
+            playerData.name = name;
+            playerData.school = school;
+            playerData.province = province;
+            
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('levelMapScreen').style.display = 'block';
+            
+            renderLevelMap();
+        }
+
+        // ==================== LEVEL MAP ====================
+        function renderLevelMap() {
+            const container = document.getElementById('levelNodesContainer');
+            container.innerHTML = '';
+            
+            const pathContainer = document.createElement('div');
+            pathContainer.className = 'level-path-container';
+            
+            const nodeData = [
+                { emoji: '🌍', title: 'Start', subtitle: 'Bumi' },
+                { emoji: '📚', title: 'Materi 1', subtitle: 'Penjumlahan & Pengurangan' },
+                { emoji: '🌙', title: 'Level 1', subtitle: 'Bulan' },
+                { emoji: '📊', title: 'Laporan & Materi 2', subtitle: 'Perkalian' },
+                { emoji: '🔴', title: 'Level 2', subtitle: 'Mars' },
+                { emoji: '📈', title: 'Laporan & Materi 3', subtitle: 'Pembagian' },
+                { emoji: '🌆', title: 'Level 3', subtitle: 'Bumi Futuristik' },
+                { emoji: '    ', title: 'Victory', subtitle: 'Selesai!' }
+            ];
+            
+            const positions = ['center', 'left', 'center', 'right', 'center', 'left', 'center', 'center'];
+            
+            levelProgress.forEach((node, index) => {
+                // Add connector path
+                if (index > 0) {
+                    const connector = document.createElement('div');
+                    connector.className = 'node-connector';
+                    
+                    const prevPos = positions[index - 1];
+                    const currPos = positions[index];
+                    
+                    let pathD = 'M 400 0';
+                    
+                    if (prevPos === 'center' && currPos === 'left') {
+                        pathD = 'M 400 0 Q 300 40, 200 80';
+                    } else if (prevPos === 'left' && currPos === 'center') {
+                        pathD = 'M 200 0 Q 300 40, 400 80';
+                    } else if (prevPos === 'center' && currPos === 'right') {
+                        pathD = 'M 400 0 Q 500 40, 600 80';
+                    } else if (prevPos === 'right' && currPos === 'center') {
+                        pathD = 'M 600 0 Q 500 40, 400 80';
+                    } else {
+                        pathD = 'M 400 0 L 400 80';
+                    }
+                    
+                    connector.innerHTML = `
+                        <svg viewBox="0 0 800 80" preserveAspectRatio="none">
+                            <path class="path-line" d="${pathD}" />
+                        </svg>
+                    `;
+                    pathContainer.appendChild(connector);
+                }
+                
+                // Add node
+                const nodeRow = document.createElement('div');
+                nodeRow.className = `node-row ${positions[index]}`;
+                
+                const nodeEl = document.createElement('div');
+                nodeEl.className = 'level-node';
+                if (node.unlocked) nodeEl.classList.add('unlocked');
+                if (node.completed) nodeEl.classList.add('completed');
+                if (!node.unlocked) nodeEl.classList.add('locked');
+                
+                const data = nodeData[index];
+                nodeEl.innerHTML = `
+                    <div class="level-node-inner">
+                        <div style="font-size: 40px;">${data.emoji}</div>
+                        <div style="font-size: 14px;">${data.title}</div>
+                        <div style="font-size: 10px; opacity: 0.8;">${data.subtitle}</div>
+                        ${!node.unlocked ? '<div style="font-size: 30px; position: absolute;">  </div>' : ''}
+                    </div>
+                `;
+                
+                if (node.unlocked) {
+                    nodeEl.onclick = () => handleNodeClick(node);
+                }
+                
+                nodeRow.appendChild(nodeEl);
+                pathContainer.appendChild(nodeRow);
+            });
+            
+            container.appendChild(pathContainer);
+        }
+
+        function handleNodeClick(node) {
+            switch(node.type) {
+                case 'intro':
+                    showPopup('🌍 Selamat Datang, Astronaut!', `
+                        <p class="popup-text">Halo <strong>${playerData.name}</strong> dari <strong>${playerData.school}</strong>!</p>
+                        <p class="popup-text">Selamat datang di Misi Edukasi Luar Angkasa! Kamu akan menjelajahi galaksi sambil belajar matematika.</p>
+                        <p class="popup-text">Misi: Kumpulkan item, jawab soal matematika, dan hindari alien!</p>
+                        <p class="popup-text">Setiap jawaban benar memberikan bonus skor dan power-up. Jawaban salah mengurangi nyawa.</p>
+                        <p class="popup-text">Semoga beruntung, Astronaut! 🚀</p>
+                    `, () => {
+                        completeNode(node.id);
+                    });
+                    break;
+                case 'material':
+                    showMaterialPopup(node.id);
+                    break;
+                case 'gameplay':
+                    startGameLevel(node.level);
+                    break;
+                case 'victory':
+                    showVictoryScreen();
+                    break;
+            }
+        }
+
+        function showMaterialPopup(nodeId) {
+            let title, content;
+            
+            if (nodeId === 2) {
+                title = '📚 Materi: Penjumlahan & Pengurangan Bilangan Bulat';
+                content = `
+                    <div class="material-section">
+                        <div class="material-title">Penjumlahan Bilangan Bulat</div>
+                        <p class="popup-text">• Positif + Positif = Positif (contoh: 5 + 3 = 8)</p>
+                        <p class="popup-text">• Negatif + Negatif = Negatif (contoh: -5 + (-3) = -8)</p>
+                        <p class="popup-text">• Positif + Negatif = Selisihnya (contoh: 5 + (-3) = 2)</p>
+                    </div>
+                    <div class="material-section">
+                        <div class="material-title">Pengurangan Bilangan Bulat</div>
+                        <p class="popup-text">• Mengurangi sama dengan menambah lawan bilangan</p>
+                        <p class="popup-text">• Contoh: 7 - 3 = 7 + (-3) = 4</p>
+                        <p class="popup-text">• Contoh: 5 - (-2) = 5 + 2 = 7</p>
+                    </div>
+                `;
+            } else if (nodeId === 4) {
+                title = '📊 Laporan Misi 1 & Materi: Perkalian Bilangan Bulat';
+                content = `
+                    <p class="popup-text">🎉 Selamat! Kamu telah menyelesaikan Misi Bulan!</p>
+                    <div class="material-section">
+                        <div class="material-title">Perkalian Bilangan Bulat</div>
+                        <p class="popup-text">• Positif × Positif = Positif (contoh: 4 × 3 = 12)</p>
+                        <p class="popup-text">• Negatif × Negatif = Positif (contoh: -4 × -3 = 12)</p>
+                        <p class="popup-text">• Positif × Negatif = Negatif (contoh: 4 × -3 = -12)</p>
+                        <p class="popup-text">• Negatif × Positif = Negatif (contoh: -4 × 3 = -12)</p>
+                    </div>
+                `;
+            } else if (nodeId === 6) {
+                title = '📈 Laporan Misi 2 & Materi: Pembagian Bilangan Bulat';
+                content = `
+                    <p class="popup-text">🎉 Luar biasa! Kamu telah menaklukkan Mars!</p>
+                    <div class="material-section">
+                        <div class="material-title">Pembagian Bilangan Bulat</div>
+                        <p class="popup-text">      Positif ÷ Positif = Positif (contoh: 12 ÷ 3 = 4)</p>
+                        <p class="popup-text">• Negatif ÷ Negatif = Positif (contoh: -12 ÷ -3 = 4)</p>
+                        <p class="popup-text">• Positif    Negatif = Negatif (contoh: 12 ÷ -3 = -4)</p>
+                        <p class="popup-text">• Negatif ÷ Positif = Negatif (contoh: -12 ÷ 3 = -4)</p>
+                    </div>
+                `;
+            }
+            
+            showPopup(title, content, () => {
+                completeNode(nodeId);
+            });
+        }
+
+        function showPopup(title, content, callback) {
+            document.getElementById('popupTitle').textContent = title;
+            document.getElementById('popupBody').innerHTML = content;
+            document.getElementById('popupOverlay').style.display = 'flex';
+            
+            window.popupCallback = callback;
+        }
+
+        function closePopup() {
+            document.getElementById('popupOverlay').style.display = 'none';
+            if (window.popupCallback) {
+                window.popupCallback();
+                window.popupCallback = null;
+            }
+        }
+
+        function completeNode(nodeId) {
+            const node = levelProgress.find(n => n.id === nodeId);
+            if (node) {
+                node.completed = true;
+                
+                const nextNode = levelProgress.find(n => n.id === nodeId + 1);
+                if (nextNode) {
+                    nextNode.unlocked = true;
+                }
+                
+                renderLevelMap();
+            }
+        }
+
+        // ==================== GAME CANVAS ====================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const miniCanvas = document.getElementById('miniMapCanvas');
+        const miniCtx = miniCanvas.getContext('2d');
+
+        const CELL_SIZE = 40;
+        const GRID_WIDTH = 35;
+        const GRID_HEIGHT = 25;
+
+        let maze = [];
+        let pacman = { x: 1, y: 1, pixelX: 0, pixelY: 0, direction: 'right', mouthOpen: true, frame: 0 };
+        let ghosts = [];
+        let items = [];
+        let quizItems = [];
+        let answerBoxes = [];
+        let currentQuestion = null;
+        let camera = { x: 0, y: 0 };
+        let timerInterval = null;
+        let activeDpadDirection = null;
+        let keys = {};
+        let multipleChoiceEnabled = false;
+
+        const ANSWER_BOX_COLORS = [
+            { color: '#ff0000', label: 'A', glow: 'rgba(255, 0, 0, 0.8)' },     // Merah
+            { color: '#ffff00', label: 'B', glow: 'rgba(255, 255, 0, 0.8)' },   // Kuning
+            { color: '#0000ff', label: 'C', glow: 'rgba(0, 0, 255, 0.8)' },     // Biru
+            { color: '#ff00ff', label: 'D', glow: 'rgba(255, 0, 255, 0.8)' }    // Pink
+        ];
+
+        function resizeCanvas() {
+            const wrapper = document.querySelector('.game-canvas-wrapper');
+            canvas.width = wrapper.clientWidth;
+            canvas.height = wrapper.clientHeight;
+        }
+
+        function startGameLevel(level) {
+            gameState.currentLevel = level;
+            gameState.lives = 3;
+            gameState.timeRemaining = 180;
+            gameState.questionsAnswered = 0;
+            gameState.correctAnswers = 0;
+            gameState.totalQuestions = 5;
+            gameState.gameRunning = true;
+            
+            document.getElementById('levelMapScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'flex';
+            document.getElementById('currentLevelDisplay').textContent = level;
+            
+            updateHUD();
+            resizeCanvas();
+            generateMaze(level);
+            initPacman();
+            generateGhosts(level);
+            generateNewQuestion();
+            playBackgroundMusic(level);
+            startTimer();
+            gameLoop();
+        }
+
+        function generateMaze(level) {
+            // Initialize maze with all walls
+            maze = [];
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                maze[y] = [];
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    maze[y][x] = 1;
+                }
+            }
+            
+            // Generate maze using recursive backtracking algorithm
+            const centerX = Math.floor(GRID_WIDTH / 2);
+            const centerY = Math.floor(GRID_HEIGHT / 2);
+            
+            const stack = [];
+            const visited = new Set();
+            
+            function getKey(x, y) {
+                return `${x},${y}`;
+            }
+            
+            function getUnvisitedNeighbors(x, y) {
+                const neighbors = [];
+                const dirs = [
+                    { dx: 0, dy: -2, name: 'up' },
+                    { dx: 2, dy: 0, name: 'right' },
+                    { dx: 0, dy: 2, name: 'down' },
+                    { dx: -2, dy: 0, name: 'left' }
+                ];
+                
+                for (const dir of dirs) {
+                    const nx = x + dir.dx;
+                    const ny = y + dir.dy;
+                    
+                    if (nx > 0 && nx < GRID_WIDTH - 1 && ny > 0 && ny < GRID_HEIGHT - 1 && !visited.has(getKey(nx, ny))) {
+                        neighbors.push({ x: nx, y: ny, dx: dir.dx, dy: dir.dy });
+                    }
+                }
+                
+                return neighbors;
+            }
+            
+            // Start from center
+            let currentX = centerX % 2 === 0 ? centerX : centerX - 1;
+            let currentY = centerY % 2 === 0 ? centerY : centerY - 1;
+            
+            visited.add(getKey(currentX, currentY));
+            stack.push({ x: currentX, y: currentY });
+            maze[currentY][currentX] = 0;
+            
+            while (stack.length > 0) {
+                const current = stack[stack.length - 1];
+                const neighbors = getUnvisitedNeighbors(current.x, current.y);
+                
+                if (neighbors.length > 0) {
+                    // Choose random unvisited neighbor
+                    const next = neighbors[Math.floor(Math.random() * neighbors.length)];
+                    
+                    // Remove wall between current and next
+                    const wallX = current.x + next.dx / 2;
+                    const wallY = current.y + next.dy / 2;
+                    maze[wallY][wallX] = 0;
+                    maze[next.y][next.x] = 0;
+                    
+                    visited.add(getKey(next.x, next.y));
+                    stack.push({ x: next.x, y: next.y });
+                } else {
+                    stack.pop();
+                }
+            }
+            
+            // Add some extra connections to create loops and remove dead ends
+            for (let y = 2; y < GRID_HEIGHT - 2; y += 2) {
+                for (let x = 2; x < GRID_WIDTH - 2; x += 2) {
+                    if (Math.random() < 0.3) {
+                        // Randomly remove some walls to create loops
+                        if (x + 1 < GRID_WIDTH - 1 && maze[y][x] === 0 && maze[y][x + 2] === 0) {
+                            maze[y][x + 1] = 0;
+                        }
+                        if (y + 1 < GRID_HEIGHT - 1 && maze[y][x] === 0 && maze[y + 2][x] === 0) {
+                            maze[y + 1][x] = 0;
+                        }
+                    }
+                }
+            }
+            
+            // Ensure center area is clear for starting position
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    const x = centerX + dx;
+                    const y = centerY + dy;
+                    if (x > 0 && x < GRID_WIDTH - 1 && y > 0 && y < GRID_HEIGHT - 1) {
+                        maze[y][x] = 0;
+                    }
+                }
+            }
+        }
+
+        function initPacman() {
+            const centerX = Math.floor(GRID_WIDTH / 2);
+            const centerY = Math.floor(GRID_HEIGHT / 2);
+            
+            pacman = {
+                x: centerX,
+                y: centerY,
+                pixelX: centerX * CELL_SIZE + CELL_SIZE / 2,
+                pixelY: centerY * CELL_SIZE + CELL_SIZE / 2,
+                direction: 'right',
+                nextDirection: 'right',
+                mouthOpen: true,
+                frame: 0,
+                speed: 2
+            };
+        }
+        
+        function resetPacmanToCenter() {
+            const centerX = Math.floor(GRID_WIDTH / 2);
+            const centerY = Math.floor(GRID_HEIGHT / 2);
+            
+            pacman.x = centerX;
+            pacman.y = centerY;
+            pacman.pixelX = centerX * CELL_SIZE + CELL_SIZE / 2;
+            pacman.pixelY = centerY * CELL_SIZE + CELL_SIZE / 2;
+            pacman.direction = 'right';
+            pacman.nextDirection = 'right';
+        }
+
+        function generateGhosts(level) {
+            const ghostData = [
+                { 
+                    name: 'Blinky',
+                    color: { body: '#ff0000', eyes: '#ffffff' }, // Red
+                    personality: 'aggressive', // Langsung mengejar Pac-Man
+                    baseSpeed: 1.5
+                },
+                { 
+                    name: 'Pinky',
+                    color: { body: '#ffb8ff', eyes: '#ffffff' }, // Pink
+                    personality: 'ambusher', // Berada di depan Pac-Man
+                    baseSpeed: 1.4
+                },
+                { 
+                    name: 'Inky',
+                    color: { body: '#00ffff', eyes: '#ffffff' }, // Cyan
+                    personality: 'unpredictable', // Gabungan Blinky dan Pac-Man
+                    baseSpeed: 1.3
+                },
+                { 
+                    name: 'Clyde',
+                    color: { body: '#ffb852', eyes: '#ffffff' }, // Orange
+                    personality: 'shy', // Mendekat tapi mundur jika terlalu dekat
+                    baseSpeed: 1.4
+                }
+            ];
+            
+            // Find valid corner positions (not in walls)
+            function findValidCornerPosition(startX, startY, direction) {
+                for (let offset = 0; offset < 5; offset++) {
+                    let x = startX;
+                    let y = startY;
+                    
+                    if (direction === 'top-left') {
+                        x = 1 + offset;
+                        y = 1 + offset;
+                    } else if (direction === 'top-right') {
+                        x = GRID_WIDTH - 2 - offset;
+                        y = 1 + offset;
+                    } else if (direction === 'bottom-left') {
+                        x = 1 + offset;
+                        y = GRID_HEIGHT - 2 - offset;
+                    } else if (direction === 'bottom-right') {
+                        x = GRID_WIDTH - 2 - offset;
+                        y = GRID_HEIGHT - 2 - offset;
+                    }
+                    
+                    if (maze[y] && maze[y][x] === 0) {
+                        return { x, y };
+                    }
+                }
+                // Fallback to center area if no valid position found
+                return { x: Math.floor(GRID_WIDTH / 2), y: Math.floor(GRID_HEIGHT / 2) };
+            }
+            
+            const corners = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+            const positions = corners.map(corner => findValidCornerPosition(0, 0, corner));
+            
+            ghosts = positions.map((pos, i) => ({
+                name: ghostData[i].name,
+                x: pos.x,
+                y: pos.y,
+                pixelX: pos.x * CELL_SIZE + CELL_SIZE / 2,
+                pixelY: pos.y * CELL_SIZE + CELL_SIZE / 2,
+                color: ghostData[i].color,
+                personality: ghostData[i].personality,
+                direction: ['down', 'down', 'up', 'up'][i],
+                speed: ghostData[i].baseSpeed + level * 0.2,
+                frame: 0,
+                homeCorner: corners[i], // Untuk Clyde retreat
+                scatterTimer: Math.random() * 100 // Untuk Inky unpredictability
+            }));
+        }
+
+
+
+
+        
+        function generateNewQuestion() {
+            const questions = generateQuestionData(gameState.currentLevel);
+            currentQuestion = questions;
+            
+            // Display question
+            document.getElementById('gameQuestion').textContent = questions.question;
+            
+            // Shuffle choices and map to answer boxes
+            const shuffledChoices = [...questions.choices].sort(() => Math.random() - 0.5);
+            
+            // Display choices in buttons (for reference only, not clickable)
+            document.getElementById('choiceA').textContent = shuffledChoices[0];
+            document.getElementById('choiceB').textContent = shuffledChoices[1];
+            document.getElementById('choiceC').textContent = shuffledChoices[2];
+            document.getElementById('choiceD').textContent = shuffledChoices[3];
+            
+            // Create answer boxes in maze corners
+            answerBoxes = [];
+            const corners = [
+                { x: 2, y: 2 },                              // Top-left
+                { x: GRID_WIDTH - 3, y: 2 },                 // Top-right
+                { x: 2, y: GRID_HEIGHT - 3 },                // Bottom-left
+                { x: GRID_WIDTH - 3, y: GRID_HEIGHT - 3 }    // Bottom-right
+            ];
+            
+            corners.forEach((corner, index) => {
+                answerBoxes.push({
+                    x: corner.x,
+                    y: corner.y,
+                    value: shuffledChoices[index],
+                    colorData: ANSWER_BOX_COLORS[index],
+                    index: index
+                });
+            });
+            
+            // Disable multiple choice clicking
+            multipleChoiceEnabled = false;
+        }
+        
+        function generateQuestionData(level) {
+            let question, correct, choices;
+            
+            if (level === 1) {
+                // Penjumlahan & Pengurangan
+                const a = Math.floor(Math.random() * 20) - 10;
+                const b = Math.floor(Math.random() * 20) - 10;
+                const op = Math.random() > 0.5 ? '+' : '-';
+                correct = op === '+' ? a + b : a - b;
+                question = `${a} ${op} ${b} = ?`;
+            } else if (level === 2) {
+                // Perkalian
+                const a = Math.floor(Math.random() * 10) - 5;
+                const b = Math.floor(Math.random() * 10) - 5;
+                correct = a * b;
+                question = `${a} × ${b} = ?`;
+            } else {
+                // Pembagian
+                const divisor = Math.floor(Math.random() * 5) + 2;
+                const quotient = Math.floor(Math.random() * 10) - 5;
+                const dividend = divisor * quotient;
+                correct = quotient;
+                question = `${dividend} ÷ ${divisor} = ?`;
+            }
+            
+            choices = [correct];
+            while (choices.length < 4) {
+                const wrong = correct + Math.floor(Math.random() * 10) - 5;
+                if (!choices.includes(wrong)) {
+                    choices.push(wrong);
+                }
+            }
+            
+            return { question, correct, choices };
+        }
+
+        function updateCamera() {
+            camera.x = Math.max(0, Math.min(pacman.pixelX - canvas.width / 2, GRID_WIDTH * CELL_SIZE - canvas.width));
+            camera.y = Math.max(0, Math.min(pacman.pixelY - canvas.height / 2, GRID_HEIGHT * CELL_SIZE - canvas.height));
+        }
+
+        function canMove(x, y) {
+            const gridX = Math.floor(x / CELL_SIZE);
+            const gridY = Math.floor(y / CELL_SIZE);
+            
+            if (gridX < 0 || gridX >= GRID_WIDTH || gridY < 0 || gridY >= GRID_HEIGHT) {
+                return false;
+            }
+            
+            return maze[gridY][gridX] === 0;
+        }
+
+        function movePacman() {
+            handleInput();
+            
+            const moves = {
+                'up': { dx: 0, dy: -pacman.speed },
+                'down': { dx: 0, dy: pacman.speed },
+                'left': { dx: -pacman.speed, dy: 0 },
+                'right': { dx: pacman.speed, dy: 0 }
+            };
+            
+            // Try to change direction
+            if (pacman.nextDirection !== pacman.direction) {
+                const nextMove = moves[pacman.nextDirection];
+                if (nextMove && canMove(pacman.pixelX + nextMove.dx * 3, pacman.pixelY + nextMove.dy * 3)) {
+                    pacman.direction = pacman.nextDirection;
+                }
+            }
+            
+            const move = moves[pacman.direction];
+            if (move) {
+                const newX = pacman.pixelX + move.dx;
+                const newY = pacman.pixelY + move.dy;
+                
+                if (canMove(newX, newY)) {
+                    pacman.pixelX = newX;
+                    pacman.pixelY = newY;
+                    pacman.x = Math.floor(pacman.pixelX / CELL_SIZE);
+                    pacman.y = Math.floor(pacman.pixelY / CELL_SIZE);
+                }
+            }
+            
+            pacman.frame++;
+            if (pacman.frame % 10 === 0) {
+                pacman.mouthOpen = !pacman.mouthOpen;
+            }
+            
+            checkCollisions();
+        }
+
+        function handleInput() {
+            if (keys['ArrowUp'] || keys['w'] || keys['W'] || activeDpadDirection === 'up') {
+                pacman.nextDirection = 'up';
+            } else if (keys['ArrowDown'] || keys['s'] || keys['S'] || activeDpadDirection === 'down') {
+                pacman.nextDirection = 'down';
+            } else if (keys['ArrowLeft'] || keys['a'] || keys['A'] || activeDpadDirection === 'left') {
+                pacman.nextDirection = 'left';
+            } else if (keys['ArrowRight'] || keys['d'] || keys['D'] || activeDpadDirection === 'right') {
+                pacman.nextDirection = 'right';
+            }
+        }
+
+        function checkCollisions() {
+            // Check answer boxes - only if not in transition
+            if (!gameState.inTransition) {
+                answerBoxes.forEach(box => {
+                    const dx = Math.abs(box.x - pacman.x);
+                    const dy = Math.abs(box.y - pacman.y);
+                    
+                    if (dx <= 1 && dy <= 1) {
+                        // Pacman entered answer box
+                        checkAnswerBox(box);
+                    }
+                });
+            }
+            
+            // Check ghosts - only if not in transition
+            if (!gameState.inTransition) {
+                ghosts.forEach(ghost => {
+                    const dx = Math.abs(ghost.pixelX - pacman.pixelX);
+                    const dy = Math.abs(ghost.pixelY - pacman.pixelY);
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < CELL_SIZE * 0.7 && !ghost.justHit) {
+                        ghost.justHit = true;
+                        gameState.inTransition = true;
+                        
+                        playSound('death');
+                        flashScreen('#ff0000');
+                        
+                        setTimeout(() => {
+                            loseLife();
+                            resetPacmanToCenter();
+                            generateNewQuestion();
+                            gameState.inTransition = false;
+                            ghost.justHit = false;
+                        }, 500);
+                    }
+                });
+            }
+            
+            // Check win condition (5 questions answered)
+            if (gameState.questionsAnswered >= gameState.totalQuestions) {
+                winLevel();
+            }
+        }
+        
+        function checkAnswerBox(box) {
+            if (!currentQuestion || gameState.inTransition) return;
+            
+            gameState.inTransition = true;
+            gameState.questionsAnswered++;
+            
+            if (box.value === currentQuestion.correct) {
+                // Correct answer
+                const pointsEarned = 100;
+                playerData.totalScore += pointsEarned;
+                gameState.correctAnswers++;
+                playSound('correct');
+                updateHUD();
+                
+                // Flash screen with box color
+                flashScreen(box.colorData.color);
+                
+                // Reset and new question
+                setTimeout(() => {
+                    resetPacmanToCenter();
+                    generateNewQuestion();
+                    gameState.inTransition = false;
+                }, 1000);
+            } else {
+                // Wrong answer
+                playSound('wrong');
+                flashScreen('#ff0000');
+                
+                // Reset position after delay
+                setTimeout(() => {
+                    loseLife();
+                    resetPacmanToCenter();
+                    generateNewQuestion();
+                    gameState.inTransition = false;
+                }, 1500);
+            }
+        }
+        function flashScreen(color) {
+            const flash = document.createElement('div');
+            flash.style.position = 'fixed';
+            flash.style.top = '0';
+            flash.style.left = '0';
+            flash.style.width = '100%';
+            flash.style.height = '100%';
+            flash.style.backgroundColor = color;
+            flash.style.opacity = '0.3';
+            flash.style.pointerEvents = 'none';
+            flash.style.zIndex = '999';
+            document.body.appendChild(flash);
+            
+            setTimeout(() => {
+                document.body.removeChild(flash);
+            }, 300);
+        }
+
+        function moveGhosts() {
+            ghosts.forEach(ghost => {
+                // Check if ghost is at center of a cell (decision point)
+                const centerX = ghost.x * CELL_SIZE + CELL_SIZE / 2;
+                const centerY = ghost.y * CELL_SIZE + CELL_SIZE / 2;
+                const distToCenter = Math.sqrt(
+                    Math.pow(ghost.pixelX - centerX, 2) + 
+                    Math.pow(ghost.pixelY - centerY, 2)
+                );
+                
+                // Only make direction decisions at cell centers
+                if (distToCenter < ghost.speed * 1.5) {
+                    let targetX, targetY;
+                    
+                    // Determine target based on ghost personality
+                    switch(ghost.personality) {
+                        case 'aggressive': // Blinky - Chase Pac-Man directly
+                            targetX = pacman.x;
+                            targetY = pacman.y;
+                            break;
+                            
+                        case 'ambusher': // Pinky - Target 4 cells ahead of Pac-Man
+                            const aheadOffsets = {
+                                'up': { dx: 0, dy: -4 },
+                                'down': { dx: 0, dy: 4 },
+                                'left': { dx: -4, dy: 0 },
+                                'right': { dx: 4, dy: 0 }
+                            };
+                            const ahead = aheadOffsets[pacman.direction] || { dx: 4, dy: 0 };
+                            targetX = Math.max(0, Math.min(GRID_WIDTH - 1, pacman.x + ahead.dx));
+                            targetY = Math.max(0, Math.min(GRID_HEIGHT - 1, pacman.y + ahead.dy));
+                            break;
+                            
+                        case 'unpredictable': // Inky - Complex targeting using Blinky's position
+                            ghost.scatterTimer++;
+                            const blinky = ghosts.find(g => g.personality === 'aggressive');
+                            if (blinky && ghost.scatterTimer % 200 < 150) {
+                                // Target based on vector from Blinky to Pac-Man, doubled
+                                const vectorX = pacman.x - blinky.x;
+                                const vectorY = pacman.y - blinky.y;
+                                targetX = Math.max(0, Math.min(GRID_WIDTH - 1, pacman.x + vectorX));
+                                targetY = Math.max(0, Math.min(GRID_HEIGHT - 1, pacman.y + vectorY));
+                            } else {
+                                // Scatter mode - patrol random area
+                                targetX = Math.floor(Math.random() * GRID_WIDTH);
+                                targetY = Math.floor(Math.random() * GRID_HEIGHT);
+                            }
+                            break;
+                            
+                        case 'shy': // Clyde - Chase if far, retreat if close
+                            const distToPacman = Math.sqrt(
+                                Math.pow(pacman.x - ghost.x, 2) + 
+                                Math.pow(pacman.y - ghost.y, 2)
+                            );
+                            
+                            if (distToPacman > 8) {
+                                // Far away - chase Pac-Man
+                                targetX = pacman.x;
+                                targetY = pacman.y;
+                            } else {
+                                // Too close - retreat to home corner
+                                const cornerTargets = {
+                                    'top-left': { x: 1, y: 1 },
+                                    'top-right': { x: GRID_WIDTH - 2, y: 1 },
+                                    'bottom-left': { x: 1, y: GRID_HEIGHT - 2 },
+                                    'bottom-right': { x: GRID_WIDTH - 2, y: GRID_HEIGHT - 2 }
+                                };
+                                const cornerTarget = cornerTargets[ghost.homeCorner] || { x: 1, y: GRID_HEIGHT - 2 };
+                                targetX = cornerTarget.x;
+                                targetY = cornerTarget.y;
+                            }
+                            break;
+                            
+                        default:
+                            targetX = pacman.x;
+                            targetY = pacman.y;
+                    }
+                    
+                    // Calculate direction towards target
+                    const dx = targetX - ghost.x;
+                    const dy = targetY - ghost.y;
+                    
+                    // Create prioritized direction list based on target
+                    let preferredDirs = [];
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        if (dx > 0) {
+                            preferredDirs = ['right', dy > 0 ? 'down' : 'up', dy > 0 ? 'up' : 'down', 'left'];
+                        } else {
+                            preferredDirs = ['left', dy > 0 ? 'down' : 'up', dy > 0 ? 'up' : 'down', 'right'];
+                        }
+                    } else {
+                        if (dy > 0) {
+                            preferredDirs = ['down', dx > 0 ? 'right' : 'left', dx > 0 ? 'left' : 'right', 'up'];
+                        } else {
+                            preferredDirs = ['up', dx > 0 ? 'right' : 'left', dx > 0 ? 'left' : 'right', 'down'];
+                        }
+                    }
+                    
+                    // Check which directions are valid
+                    const oppositeDir = {
+                        'up': 'down',
+                        'down': 'up',
+                        'left': 'right',
+                        'right': 'left'
+                    };
+                    
+                    // Try each preferred direction
+                    let foundDirection = false;
+                    for (const dir of preferredDirs) {
+                        // Don't reverse direction unless it's the only option
+                        if (dir === oppositeDir[ghost.direction]) continue;
+                        
+                        const testMoves = {
+                            'up': { x: ghost.x, y: ghost.y - 1 },
+                            'down': { x: ghost.x, y: ghost.y + 1 },
+                            'left': { x: ghost.x - 1, y: ghost.y },
+                            'right': { x: ghost.x + 1, y: ghost.y }
+                        };
+                        
+                        const testPos = testMoves[dir];
+                        if (testPos.x >= 0 && testPos.x < GRID_WIDTH && 
+                            testPos.y >= 0 && testPos.y < GRID_HEIGHT &&
+                            maze[testPos.y][testPos.x] === 0) {
+                            ghost.direction = dir;
+                            foundDirection = true;
+                            break;
+                        }
+                    }
+                    
+                    // If no valid direction found (dead end), allow reversing
+                    if (!foundDirection) {
+                        for (const dir of preferredDirs) {
+                            const testMoves = {
+                                'up': { x: ghost.x, y: ghost.y - 1 },
+                                'down': { x: ghost.x, y: ghost.y + 1 },
+                                'left': { x: ghost.x - 1, y: ghost.y },
+                                'right': { x: ghost.x + 1, y: ghost.y }
+                            };
+                            
+                            const testPos = testMoves[dir];
+                            if (testPos.x >= 0 && testPos.x < GRID_WIDTH && 
+                                testPos.y >= 0 && testPos.y < GRID_HEIGHT &&
+                                maze[testPos.y][testPos.x] === 0) {
+                                ghost.direction = dir;
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                // Move ghost in current direction
+                const moves = {
+                    'up': { dx: 0, dy: -ghost.speed },
+                    'down': { dx: 0, dy: ghost.speed },
+                    'left': { dx: -ghost.speed, dy: 0 },
+                    'right': { dx: ghost.speed, dy: 0 }
+                };
+                
+                const move = moves[ghost.direction];
+                if (move) {
+                    const newX = ghost.pixelX + move.dx;
+                    const newY = ghost.pixelY + move.dy;
+                    
+                    // Check if new position is valid
+                    if (canMove(newX, newY)) {
+                        ghost.pixelX = newX;
+                        ghost.pixelY = newY;
+                        ghost.x = Math.floor(ghost.pixelX / CELL_SIZE);
+                        ghost.y = Math.floor(ghost.pixelY / CELL_SIZE);
+                    } else {
+                        // If hit wall, snap to center of current cell and force direction change
+                        ghost.pixelX = ghost.x * CELL_SIZE + CELL_SIZE / 2;
+                        ghost.pixelY = ghost.y * CELL_SIZE + CELL_SIZE / 2;
+                    }
+                }
+                
+                ghost.frame++;
+            });
+        }
+
+        function drawGame() {
+            ctx.fillStyle = getLevelBackground();
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.save();
+            ctx.translate(-camera.x, -camera.y);
+            
+            drawMaze();
+            drawGhosts();
+            drawPacman();
+            
+            ctx.restore();
+            
+            drawMiniMap();
+        }
+
+        function getLevelBackground() {
+            const backgrounds = {
+                1: '#000000', // Lunar - Black
+                2: '#2d0a0a', // Mars - Dark Red
+                3: '#0a1a2d'  // Cyberpunk - Dark Blue
+            };
+            return backgrounds[gameState.currentLevel] || '#000000';
+        }
+
+        function getLevelWallColor() {
+            const colors = {
+                1: '#808080', // Lunar - Gray
+                2: '#8b2500', // Mars - Brick Red
+                3: '#00ff88'  // Cyberpunk - Neon Green
+            };
+            return colors[gameState.currentLevel] || '#808080';
+        }
+
+        function drawMaze() {
+            const wallColor = getLevelWallColor();
+            
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    if (maze[y][x] === 1) {
+                        ctx.fillStyle = wallColor;
+                        ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+                        ctx.strokeRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                    }
+                }
+            }
+            
+            // Draw answer boxes
+            answerBoxes.forEach(box => {
+                const cx = box.x * CELL_SIZE + CELL_SIZE / 2;
+                const cy = box.y * CELL_SIZE + CELL_SIZE / 2;
+                const size = CELL_SIZE * 2;
+                
+                // Glow effect
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = box.colorData.glow;
+                
+                // Box background
+                ctx.fillStyle = box.colorData.color;
+                ctx.fillRect(cx - size/2, cy - size/2, size, size);
+                
+                // Border
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(cx - size/2, cy - size/2, size, size);
+                
+                ctx.shadowBlur = 0;
+                
+                // Label
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 24px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(box.colorData.label, cx, cy - 8);
+                
+                // Value
+                ctx.font = 'bold 18px Arial';
+                ctx.fillText(box.value.toString(), cx, cy + 10);
+            });
+        }
+
+
+
+
+
+        function drawPacman() {
+            ctx.save();
+            ctx.translate(pacman.pixelX, pacman.pixelY);
+            
+            const rotations = {
+                'right': 0,
+                'down': Math.PI / 2,
+                'left': Math.PI,
+                'up': -Math.PI / 2
+            };
+            ctx.rotate(rotations[pacman.direction]);
+            
+            ctx.fillStyle = '#ffff00';
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#ffff00';
+            ctx.beginPath();
+            
+            const radius = CELL_SIZE * 0.4;
+            if (pacman.mouthOpen) {
+                ctx.arc(0, 0, radius, 0.2 * Math.PI, 1.8 * Math.PI);
+                ctx.lineTo(0, 0);
+            } else {
+                ctx.arc(0, 0, radius, 0, Math.PI * 2);
+            }
+            
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.restore();
+        }
+
+        function drawGhosts() {
+            ghosts.forEach(ghost => {
+                const cx = ghost.pixelX;
+                const cy = ghost.pixelY;
+                const radius = CELL_SIZE * 0.4;
+                
+                // Body
+                ctx.fillStyle = ghost.color.body;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = ghost.color.body;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, Math.PI, 0, false);
+                ctx.lineTo(cx + radius, cy + radius);
+                
+                // Wavy bottom
+                const waves = 3;
+                const waveWidth = (radius * 2) / waves;
+                for (let i = 0; i < waves; i++) {
+                    const wx = cx + radius - (i * waveWidth) - waveWidth / 2;
+                    const wy = cy + radius + Math.sin(ghost.frame * 0.1 + i) * 5;
+                    ctx.quadraticCurveTo(wx, wy, cx + radius - ((i + 1) * waveWidth), cy + radius);
+                }
+                
+                ctx.lineTo(cx - radius, cy);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                // Eyes
+                const eyeRadius = radius * 0.2;
+                const eyeOffset = radius * 0.3;
+                
+                ctx.fillStyle = ghost.color.eyes;
+                ctx.beginPath();
+                ctx.arc(cx - eyeOffset / 2, cy - radius * 0.2, eyeRadius, 0, Math.PI * 2);
+                ctx.arc(cx + eyeOffset / 2, cy - radius * 0.2, eyeRadius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#000000';
+                ctx.beginPath();
+                ctx.arc(cx - eyeOffset / 2, cy - radius * 0.2, eyeRadius * 0.5, 0, Math.PI * 2);
+                ctx.arc(cx + eyeOffset / 2, cy - radius * 0.2, eyeRadius * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawMiniMap() {
+            miniCtx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            miniCtx.fillRect(0, 0, miniCanvas.width, miniCanvas.height);
+            
+            const scaleX = miniCanvas.width / (GRID_WIDTH * CELL_SIZE);
+            const scaleY = miniCanvas.height / (GRID_HEIGHT * CELL_SIZE);
+            
+            // Draw walls
+            miniCtx.fillStyle = '#444444';
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    if (maze[y][x] === 1) {
+                        miniCtx.fillRect(
+                            x * CELL_SIZE * scaleX,
+                            y * CELL_SIZE * scaleY,
+                            CELL_SIZE * scaleX,
+                            CELL_SIZE * scaleY
+                        );
+                    }
+                }
+            }
+            
+            // Draw answer boxes with their colors
+            answerBoxes.forEach(box => {
+                miniCtx.fillStyle = box.colorData.color;
+                miniCtx.fillRect(
+                    box.x * CELL_SIZE * scaleX - 3,
+                    box.y * CELL_SIZE * scaleY - 3,
+                    6, 6
+                );
+            });
+            
+            // Draw pacman
+            miniCtx.fillStyle = '#ffff00';
+            miniCtx.beginPath();
+            miniCtx.arc(
+                pacman.pixelX * scaleX,
+                pacman.pixelY * scaleY,
+                3, 0, Math.PI * 2
+            );
+            miniCtx.fill();
+            
+            // Draw ghosts
+            ghosts.forEach(ghost => {
+                miniCtx.fillStyle = ghost.color.body;
+                miniCtx.beginPath();
+                miniCtx.arc(
+                    ghost.pixelX * scaleX,
+                    ghost.pixelY * scaleY,
+                    3, 0, Math.PI * 2
+                );
+                miniCtx.fill();
+            });
+        }
+
+        function gameLoop() {
+            if (!gameState.gameRunning) return;
+            
+            movePacman();
+            moveGhosts();
+            updateCamera();
+            drawGame();
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Quiz system now integrated into gameplay - no separate popup needed
+
+        // ==================== GAME LOGIC ====================
+        function updateHUD() {
+            document.getElementById('gameScore').textContent = playerData.totalScore;
+            document.getElementById('gameLives').textContent = gameState.lives;
+            document.getElementById('questionProgress').textContent = 
+                `${gameState.questionsAnswered}/${gameState.totalQuestions}`;
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                gameState.timeRemaining--;
+                
+                const mins = Math.floor(gameState.timeRemaining / 60);
+                const secs = gameState.timeRemaining % 60;
+                document.getElementById('gameTimer').textContent = 
+                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                if (gameState.timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    gameOver();
+                }
+            }, 1000);
+        }
+
+        function loseLife() {
+            gameState.lives--;
+            updateHUD();
+            
+            if (gameState.lives <= 0) {
+                gameOver();
+            } else {
+                playSound('death');
+            }
+        }
+
+        function winLevel() {
+            gameState.gameRunning = false;
+            stopBackgroundMusic();
+            clearInterval(timerInterval);
+            
+            playerData.levelsCompleted.push(gameState.currentLevel);
+            
+            playSound('victory');
+            
+            // Complete current gameplay node
+            const currentNode = levelProgress.find(n => n.type === 'gameplay' && n.level === gameState.currentLevel);
+            if (currentNode) {
+                completeNode(currentNode.id);
+            }
+            
+            // Show completion message
+            const accuracy = Math.round((gameState.correctAnswers / gameState.totalQuestions) * 100);
+            const message = `
+                <div style="text-align: center;">
+                    <div style="font-size: 60px; margin-bottom: 20px;">🎉</div>
+                    <h2 style="color: #ffff00; margin-bottom: 20px;">Level ${gameState.currentLevel} Selesai!</h2>
+                    <p class="popup-text">✅ Soal Benar: ${gameState.correctAnswers}/${gameState.totalQuestions}</p>
+                    <p class="popup-text">🎯 Akurasi: ${accuracy}%</p>
+                    <p class="popup-text">🏆 Total Skor: ${playerData.totalScore}</p>
+                </div>
+            `;
+            
+            showPopup('🎊 Selamat!', message, () => {
+                document.getElementById('gameScreen').style.display = 'none';
+                document.getElementById('levelMapScreen').style.display = 'block';
+                
+                // Check if all levels completed
+                if (gameState.currentLevel === 3) {
+                    const victoryNode = levelProgress.find(n => n.type === 'victory');
+                    if (victoryNode) {
+                        victoryNode.unlocked = true;
+                        renderLevelMap();
+                    }
+                }
+            });
+        }
+
+        function gameOver() {
+            gameState.gameRunning = false;
+            stopBackgroundMusic();
+            clearInterval(timerInterval);
+            
+            alert('Game Over! Coba lagi!');
+            
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('levelMapScreen').style.display = 'block';
+        }
+
+        function showVictoryScreen() {
+            // Calculate overall stats from all 3 levels (5 questions each = 15 total)
+            const totalPossibleQuestions = 15;
+            const totalCorrect = playerData.levelsCompleted.length * 5; // Assuming all were completed
+            const overallAccuracy = Math.round((totalCorrect / totalPossibleQuestions) * 100);
+            
+            document.getElementById('finalScore').textContent = playerData.totalScore;
+            document.getElementById('finalAccuracy').textContent = overallAccuracy + '%';
+            document.getElementById('victoryScreen').style.display = 'flex';
+            
+            playSound('victory');
+        }
+
+        function backToMap() {
+            document.getElementById('victoryScreen').style.display = 'none';
+        }
+
+        // ==================== CONTROLS ====================
+        window.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        function setupDpad(id, direction) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            
+            btn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                activeDpadDirection = direction;
+            });
+            
+            btn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                activeDpadDirection = null;
+            });
+            
+            btn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                activeDpadDirection = direction;
+            });
+            
+            btn.addEventListener('mouseup', (e) => {
+                e.preventDefault();
+                activeDpadDirection = null;
+            });
+        }
+
+        setupDpad('dpadUp', 'up');
+        setupDpad('dpadDown', 'down');
+        setupDpad('dpadLeft', 'left');
+        setupDpad('dpadRight', 'right');
+
+        window.addEventListener('resize', () => {
+            if (gameState.gameRunning) {
+                resizeCanvas();
+            }
+        });
+
+        // Choice buttons are now display-only (no click listeners needed)
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener('load', () => {
+            generateStars();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ab514d9b003f876',t:'MTc2NTI4OTM4Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
